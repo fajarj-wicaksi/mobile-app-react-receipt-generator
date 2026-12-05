@@ -1,18 +1,46 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
+import React, { useEffect } from 'react';
+import { Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { useReceiptStore } from '@/stores/receiptStore';
+import { useTemplateStore } from '@/stores/templateStore';
+import { useSettingsStore } from '@/stores/settingsStore';
+import { useProductStore } from '@/stores/productStore';
+import { Colors } from '@/constants/theme';
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
+export default function RootLayout() {
+  const loadReceipts = useReceiptStore((s) => s.loadReceipts);
+  const loadTemplates = useTemplateStore((s) => s.loadTemplates);
+  const loadSettings = useSettingsStore((s) => s.loadSettings);
+  const loadProducts = useProductStore((s) => s.loadProducts);
 
-SplashScreen.preventAutoHideAsync();
+  useEffect(() => {
+    loadSettings();
+    loadTemplates();
+    loadReceipts();
+    loadProducts();
+  }, [loadReceipts, loadTemplates, loadSettings, loadProducts]);
 
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
-    </ThemeProvider>
+    <>
+      <StatusBar style="dark" />
+      <Stack
+        screenOptions={{
+          headerStyle: { backgroundColor: Colors.surface },
+          headerTintColor: Colors.textPrimary,
+          headerShadowVisible: false,
+          contentStyle: { backgroundColor: Colors.background },
+        }}
+      >
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen
+          name="builder"
+          options={{ title: 'Create Receipt', presentation: 'modal' }}
+        />
+        <Stack.Screen
+          name="preview"
+          options={{ title: 'Receipt Preview' }}
+        />
+      </Stack>
+    </>
   );
 }
